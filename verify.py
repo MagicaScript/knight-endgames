@@ -21,7 +21,7 @@ CERTIFICATES = (
 )
 LEAN = (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
 RUST = "1.93.0"
-MODULES = ("Mate", "Route", "Scale")
+MODULES = ("Angel", "Fold", "Mate", "Ranks", "Route", "Wall")
 
 
 def run(*args: str | Path) -> None:

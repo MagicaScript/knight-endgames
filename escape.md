@@ -1,18 +1,18 @@
-# A nearly linear lower bound for knights against a lone king
+# A linear lower bound for knights against a lone king
 
 **Abstract.** Fix a white king and $p$ white knights anywhere on a square board. Uniformly in the board size and for either side to move, at most
 
-$$O\!\left((p+1)^2\log^{40}(p+2)\right)$$
+$$O\!\left((p+1)^2\right)$$
 
-starting squares of the black king are wins for White. Thus if $p=o(n/\log^{20}n)$ the winning fraction tends to zero, uniformly over White's placement on the $n\times n$ board. The proof uses Muxi Li's local escape certificates. Instead of assigning a separate scale to each triple of knights, we charge motion to the whole army and choose a route by averaging over its possible endpoints.
+starting squares of the black king are wins for White. Thus if $p=o(n)$ the winning fraction tends to zero, uniformly over White's placement on the $n\times n$ board. We strengthen a local estimate of Muxi Li to control the total displacement of the attacking army. At a fixed scale the defending king then follows a strategy for a fractional version of Conway's angel problem. A reflecting map and a visibility window allow an infinite path to stay on the finite board.
 
 ## 1. Game and local input
 
 We use [Li's game and notation](https://arxiv.org/abs/2612.15793v1) for [Beasley's finite-board questions](https://www.jsbeasley.co.uk/besn/s8.pdf#page=8). Kings step in any of eight directions. A knight jumps by a signed permutation of $(1,2)$. Black may capture an undefended knight. Positions must be statically legal, including Black being out of check if White moves first. Stalemate and infinite play are draws. No move limit or reachability condition is imposed. The question is whether White can force mate.
 
-Li proved a uniform escape theorem for fixed $p$ and a quantitative result up to $p^3\le 6(1-\eta)\log n/\log\log n$. His Section 7 asks whether the dependence between overlapping triples can be used. Our argument uses the fact that White moves just one piece at a time, even in a large army.
+Li proved a uniform escape theorem for fixed $p$ and a quantitative result up to $p^3\le 6(1-\eta)\log n/\log\log n$. His Section 7 asks whether the dependence between overlapping triples can be used. The improvement here is the uniform quadratic dependence on $p+1$, which yields a linear lower bound on the material needed for a general win. We use the fact that White moves just one piece at a time to control the total motion of the army. We then charge the changing influence of all the reflected pieces to one bounded deposit budget.
 
-Write $H=10^9$. Until we count starting squares, lengths are in units of $H$ squares. Write $x$ for the black king and $W_i$ for the white labels, with $W_0$ the white king. Keep all $P=p+1$ labels, even following a capture. A captured label is frozen at its position **at the beginning of the elementary step in which it was captured**. This convention concerns estimates at step boundaries only. The captured piece plays no further role on the board.
+Write $H=10^9$. In Sections 1 and 2, lengths are in units of $H$ squares unless specified otherwise. Write $x$ for the black king and $W_i$ for the white labels, with $W_0$ the white king. Keep all $P=p+1$ labels, even following a capture. A captured label is frozen at its position **at the beginning of the elementary step in which it was captured**. This convention concerns estimates at step boundaries only. The captured piece plays no further role on the board.
 
 Let
 
@@ -41,7 +41,7 @@ $$
 
 Both are at most $0.992A+1000$. There is no factor depending on the number of external pieces. The remaining at most four intervals each have $T\le A+1$ rounds with $A\ge0$ and cost at most $(15/16)T$. Each of at most two exceptional rounds costs at most $15/16$ and has progress at least $-3/2$. By the triangle inequality the total cost is at most $0.992(H+2)+2000<vH$. This also covers no contacts by omitting the contact interval. Labels frozen this step contribute zero. Rescaling gives (1).
 
-We can now work with an abstract adversary. It chooses any outcome of (1) after seeing the requested direction. Our strategies will ensure the local population condition at every elementary start. Section 5 checks the edges. As in Li, a first invalid request could be followed by artificial exact steps with stationary labels. Our bounds exclude that first invalid request.
+We can now work with an abstract adversary. It chooses any outcome of (1) after seeing the requested direction. Our strategies will ensure the local population condition at every elementary start. Section 4 checks the edges. As in Li, a first invalid request could be followed by artificial exact steps with stationary labels. Our bounds exclude that first invalid request.
 
 ## 2. A fixed starting scale
 
@@ -79,97 +79,98 @@ Here are the detour estimates to specify exactly what is used. In relative coord
 
 At most $7.4\cdot10^{13}$ child directions changed. Each change costs at most $2h$ in displacement. Dividing by $qh$ gives the claimed error increment. All smaller conditions are restored by the child steps. This proves the claim.
 
-Consequently, writing $s_0=2h_J/3$, $D_0=h_J$ and $M_0=10^{18}$, we have a base step with the following properties.
+Consequently, writing $s_0=2h_J/3$ and $M_0=10^{18}$, we have a base step with the following properties.
 
 * Assume the low-level conditions and at most $M_0$ labels within $10s_0$. This is sufficient because $M_0\le k_J$.
-* For any sign vector $u\in\{-1,1\}^2$, request $(2/3)u$ in the claim. The displacement in $D_0$ elementary steps differs from $s_0 u$ by at most $s_0/4$ in the sup norm. All low-level conditions are restored.
+* For any sign vector $u\in\{-1,1\}^2$, request $(2/3)u$ in the claim. The displacement in $h_J$ elementary steps differs from $s_0 u$ by at most $s_0/4$ in the sup norm. All low-level conditions are restored.
 * At every elementary endpoint during this step, displacement from its start is at most $2s_0$, since $(1+e_0)h_J<2s_0$.
+* By summing (1) over these steps, the sum of sup-norm displacements of **all** labels between the ends of the base step is at most $3vh_J<4.5s_0$.
 
-## 3. Two averaging estimates
+## 3. A fractional angel
 
-Define $f_a(t)=\min(1,a/t)$ for $t>0$ and $f_a(0)=1$. Let $r\ge10$ be an integer and fix a sign vector $u$. Partition $ru+[-r/8,r/8]^2$ into $(2r)^2$ squares of side $1/8$. Choose $Y$ uniformly from their centres. For fixed $w\in\mathbb R^2$,
+We use the fractional form of [Oddvar Kloster's border-curve strategy](https://doi.org/10.1016/j.tcs.2007.08.006). [Kloster's variations](https://web.archive.org/web/20091202085923/http://home.broadpark.no/~oddvark/angel/variations.html) describe unit steps against a devil that damages half a cell per turn. [Péter Gács, Section 1.1](https://arxiv.org/pdf/0706.2817#page=1) treats distributed damage, and [Cranston, Kinnersley, Milans, Puleo and West, Section 6](https://arxiv.org/pdf/1108.0710v1#page=11) discuss adapting Kloster's proof to fractional damage. [Tesseract and Matthew Bolan](https://math.stackexchange.com/questions/155777/guaranteed-checkmate-with-rooks-in-high-dimensional-chess) used angel strategies for rooks in infinite high-dimensional chess. We give the comparison for the precise form needed here, allowing diagonal moves and staying still.
 
+**Lemma.** The cells of the square grid $\mathbb Z^2$ initially have weight zero and the angel starts at the origin. On each turn a devil deposits nonnegative weights of finite support and total at most $1/4$. The weights accumulate. The angel can always move to a cell at sup distance at most one whose accumulated weight is less than one.
+
+**Proof.** We specify the border-curve facts needed for the adaptation. An oriented path on cell edges agrees outside a finite portion with the northbound line just west of the starting cell. It comes with a set $V$ of cells differing in finitely many places from the western half-plane. We require the following.
+
+* An edge used once has its left cell in $V$ and its right cell outside $V$. An edge used twice is traversed in opposite directions, with both cells in $V$. No edge is used more than twice.
+* Across an unused edge both cells have the same membership in $V$. The cells of $V$ are connected by steps across unused edges.
+
+The initial line has these properties. Two elementary consequences are Kloster's extension and shortcut operations.
+
+* At a single traversal, replacing the edge by the other three sides of its right cell adds that cell to $V$ and two edges to the path length. An already used side of that cell was traversed once in the opposite direction. The added cell joins $V$ across the now unused edge.
+* If an edge occurs twice, remove the entire subwalk between the two occurrences, including both. This gives a valid path with a superset of $V$. Indeed, join the centres of the adjacent cells by a simple path of centres in $V$ across unused edges. Close it by the step through the repeated edge. The resulting simple lattice polygon passes through no grid vertex, as centres and vertices are offset by $(1/2,1/2)$. It meets the original path only at the two traversals of that edge. Both infinite tails lie outside, so the intervening walk lies inside. Add all cells whose centres are strictly inside the polygon to $V$. The boundary centres already belong to $V$. Except for the repeated edge, each removed edge has midpoint strictly inside. The segment joining the two adjacent cell centres through that midpoint can meet the polygon only at an endpoint, so both centres are inside or on the boundary. A retained edge likewise has no strictly interior adjacent centre. Inside cells connect to the boundary by unused edges, for instance by walking in one coordinate until the first boundary centre. This gives both required properties.
+
+At any stage the angel sits on the right cell of a distinguished edge, the perch. The first perch is on the initial line. Each turn, after deposits, allow any path with these properties whose set contains the previous $V$ and whose past up to and including the perch is unchanged. Choose one minimizing
+$$ F_t(\lambda)=L(\lambda)-2\mu_t(V_\lambda). $$
+Here $L$ counts excess length over the initial straight line between common tails. It is a nonnegative integer. The measure $\mu_t$ records deposits through turn $t$, omitting each deposit made in a cell already in $V$ just before that update. The old path is admissible. A minimum exists since the finite support gives only finitely many subset weights. For ties maximize $\mu_t(V_\lambda)$. Advance the perch by **one** edge on the chosen path $\lambda_t$. The right cells of consecutive edges are at sup distance at most one.
+
+No singly traversed future edge can have a right cell of weight at least one. Such a cell lies outside $V$ and has never been in it, so all its weight was recorded. Extending at this edge would improve the objective or its tie-break.
+
+We show that no twice-traversed edge lies in the future either. Write $F_t^*=F_t(\lambda_t)$ and start with $F_0^*=0$. Each new deposit counts only outside the previous $V$, so $F_t^*\le F_{t-1}^*$. Suppose an edge in the future of the old perch occurs twice on $\lambda_t$. Shortcut it, saving $l$ edges and obtaining $\kappa$ with enlarged set. If both traversals are in the future this immediately contradicts minimization. Otherwise the first traversal is in the fixed past. Let $i<t$ be the turn at which the perch advanced onto it. Then $\kappa$ was admissible at turn $i$, since the shortcut begins after that turn's old perch and the sets have only grown. The intervening advances give $l\ge t-i$. Hence
 $$
-\Pr\{\operatorname{dist}_\infty(w,[0,Y])\le13\}
-\le 16f_{20}(\|w\|_\infty),\qquad
-\mathbb E f_{23}(\|w-Y\|_\infty)\le384/r. \tag{2}
+F_i(\kappa)\le F_t^*-l+2(t-i)/4<F_i^*,
+$$
+a contradiction. If the first traversal is on the initial past, including its initial perch, take $i=0$ in the inequality. Here $l\ge t$ and $F_0(\kappa)=L(\kappa)\ge0$ suffices. Thus the next cell can always be used. This proves the lemma.
+
+## 4. Keeping the infinite path on a finite board
+
+Let $S=Hs_0$ in ordinary squares. In this section use units of $S$ for coordinates, set $L=1000P$, and suppose $n-1\ge 10000PS$. For the initial black king and white pieces, let $D_i$ denote their initial sup distances in these units. We will prove that the following two conditions suffice for escape.
+$$
+D_i>100\quad\text{for every }i,\qquad \sum_i 1/D_i\le 1. \tag{2}
 $$
 
-Equivalently, sample a continuous uniform point $Z$ in the large square and take the centre $Y$ of its cell. These differ by at most $1/16$ in the sup norm. For the first inequality put $d=|w_1|=\|w\|_\infty$ after exchanging axes. Only $d>20$ needs consideration. If the segment to $Y$ comes close, the segment to $Z$ comes within $13+1/16$. Thus $|w_2-w_1Z_2/Z_1|\le(13+1/16)(1+9/7)<30$. Conditional on $Z_1$, this restricts $Z_2$ to an interval of length at most $60(9r/8)/d$. Divide by $r/4$. For the second inequality, $f_{23}(\|w-Y\|_\infty)\le f_{24}(\|w-Z\|_\infty)$. The probability that $\|w-Z\|_\infty\le t$ is at most $\min(1,64t^2/r^2)$. Integration of the tail of $1/\|w-Z\|_\infty$ gives expectation at most $16/r$.
+Allow one initial white move if needed. In each coordinate choose the sign toward the middle of the board, breaking ties arbitrarily. Black walks $\lfloor 20S\rfloor$ ordinary diagonal steps in these fixed signs, with white replies. This is safe since the initial separation loses at most $2/S$ in the initial white move and $3/S$ per round. Take the resulting black king as origin, with axes in the chosen signs. The entire square $[0,L]^2$ has clearance at least 19 from every edge. All low-level conditions hold, since every white label has distance greater than 39. Let $W_{i,0}$ denote these new coordinates. In particular
+$$\|W_{i,0}\|_\infty\ge D_i-61.$$
 
-## 4. Larger scales
-
-Set $C=10^6$. While $M_{j-1}<P$, define successively for $j\ge1$
-
+A precedent for reflection in a different pursuit game is [Benjamin Gillott, Theorem 1.3](https://arxiv.org/pdf/2504.14265#page=7). For real $a$, put $R(a)=\operatorname{dist}(a,2L\mathbb Z)$. Map a virtual cell $z\in\mathbb Z^2$ to
+$$F(z)=(R(z_1/2),R(z_2/2))\in[0,L]^2.$$
+This map is $1/2$-Lipschitz in the sup norm. Write $z_0=0$ for the angel's first cell. One virtual turn will use one base step. At the end of turn $t$, let $x_t,W_{i,t}$ be the actual king and the labels, respectively, with $x_0=0$. We will keep
 $$
-b_j=\min\left(\left\lfloor\frac{M_{j-1}}{10^9 2^j}\right\rfloor,
-\left\lceil\frac{P}{M_{j-1}}\right\rceil\right),\quad
-M_j=b_jM_{j-1},\quad r_j=C b_j,\quad
-s_j=r_j s_{j-1},\quad D_j=2r_j D_{j-1}. \tag{3}
+\|x_t-F(z_t)\|_\infty\le5/4,\qquad
+\#\{i:\|W_{i,t}-x_t\|_\infty\le10\}\le M_0. \tag{3}
 $$
 
-Stop at $L$ with $M_L\ge P$. Each $b_j\ge2$ by induction from $M_0$. Notice $D_j/s_j=(3/2)2^j$. A step of level $j$ consists of $2r_j$ child steps and lasts $D_j$ elementary steps.
+The first inequality is automatic when base steps are available. After the angel chooses $z_t$, direct each of the two signs toward $F(z_t)$ from $x_{t-1}$. The gap in either coordinate is at most $5/4+1/2$, and the signed displacement lies in $[3/4,5/4]$. Thus the error returns to at most $5/4$. The excursion bound of 2 within a base step leaves more than enough edge clearance for every elementary request.
 
-The new level $j$ condition is
+To arrange the second inequality define $[u]_0^1=\max(0,\min(1,u))$ and
+$$
+\alpha_{i,t}=\min(1,100t/D_i),\quad
+\beta_t(z)=[2-\|z-z_{t-1}\|_\infty/L]_0^1,\quad
+\phi(d)=[18-d]_0^1.
+$$
+Before the angel moves at turn $t\ge1$, compute the field
+$$
+A_t(z)=\frac{\beta_t(z)}{M_0}\sum_i \alpha_{i,t}\,
+\phi(\|F(z)-W_{i,t-1}\|_\infty).
+$$
+Set $A_0=0$. The devil deposits $\max(0,A_t(z)-A_{t-1}(z))$ in cell $z$. Consequently the cumulative weight always dominates $A_t$.
 
-$$V_j=\sum_{i:d_i\le4s_j}f_{20}(d_i/s_{j-1})\le0.01M_{j-1}. \tag{4}$$
+**Budget.** For any label at a given turn, at most 22500 cells contribute a positive term. Indeed $\beta_t>0$ limits each coordinate to an open interval of length $4L$, one period of $R(z_j/2)$. Each half-integer in $[0,L]$ occurs at most twice there. Fewer than 75 half-grid values lie within 18 of the corresponding label coordinate. Thus there are at most $150^2$ cells. The change in the visibility factor is at most $1/L$ from one turn to the next, since the angel takes a step of length at most one. The change in the ramp is at most $100/D_i$. The third factor changes by at most the label displacement, with sum across labels at most 4.5 per base step. These factors lie in $[0,1]$. Bounding positive product changes only where the new term is positive, we get total deposits at most
+$$
+\frac{22500}{10^{18}}\left(P/L+100\sum_i 1/D_i+4.5\right)<1/4.
+$$
+At the first turn the ramp alone gives the bound, since it starts at zero. Thus this is an admissible devil.
 
-It controls angular obstruction from the start. We will restore it by averaging over a two-dimensional square of endpoints.
+**Detection.** Any reachable $z_t$ has $\beta_t(z_t)=1$ and $\|F(z_t)\|_\infty\le t/2$. If at the end of this turn a label is within 10 of the actual king, then
+$$
+\|F(z_t)-W_{i,t-1}\|_\infty\le5/4+10+4.5<17.
+$$
+So its kernel value is 1. Its initial distance satisfies
+$$D_i\le61+4.5(t-1)+17+t/2\le100t,$$
+so its ramp is also 1. Each such label contributed $1/M_0$ even before the step. The angel chose a cell of accumulated weight less than 1, proving (3).
 
-**High-level claim.** Suppose all low-level conditions and (4) through level $j$ hold, with at most $M_j$ labels in the ball of radius $10s_j$. For any sign vector $u$, a locally safe level $j$ step restores these conditions, except for the outer population hypothesis. Its displacement differs from $s_j u$ by at most $s_j/4$ in the sup norm. Its excursion at elementary endpoints is at most $2s_j$. Along either signed coordinate the step never retreats more than $13s_{j-1}/4$ behind the start, for $j\ge1$.
+At time zero both conditions hold. Inductively, the second condition at time $t-1$ and the restored low-level conditions allow the step at time $t$. The estimates then hold against every sequence of replies. The angel lemma provides a strategy for infinitely many turns. Each completed turn takes positive time, so Black avoids mate.
 
-**Proof.** The base step was proved in Section 2. At a higher level use units of $s_{j-1}$, start at the origin, and write $r=r_j$, $M=M_{j-1}$. Record the initial locations $w_i$ of the at most $M_j$ labels within $10r$. For a target $Y$ as in (2) let $N$ count these locations within 13 of the segment and let $Z=\sum_i f_{23}(\|w_i-Y\|_\infty)$ over the recorded labels. Only locations within $4r$ can count toward $N$. By (2) and (4),
+## 5. Counting exceptional starting squares
 
-$$\mathbb E N\le0.16M,\qquad \mathbb E Z\le384 M_j/r=0.000384 M.$$
+If $n-1<10000PS$, the board has at most $(10000PS+1)^2$ squares. Otherwise at most $P(200S+1)^2$ choices of the black king violate the first part of (2). Among the remaining choices, if the second part fails, labels at distance more than $2P$ contribute at most $1/2$ in total. Thus the sum from labels within $2P$ exceeds $1/2$.
 
-There exists a single $Y$ with $N\le M/2$ and $Z\le0.005 M$, since the sum of the two Markov bounds is less than one. Choose it **before** seeing any replies.
+For one label, at positive integer distance $k$ in ordinary squares there are at most $8k$ choices, each contributing $S/k$. Summing through $\lfloor2PS\rfloor$ contributes at most $16PS^2$. Summing over all $P$ labels and doubling gives at most $32P^2S^2$ more exceptions. This proves the claimed $O(P^2)$ bound uniformly, including edge and corner starts.
 
-Track the reference points $tY/(2r)$, $t=0,\ldots,2r$. In each coordinate independently choose the sign pointing to the next reference point, breaking ties arbitrarily. The tracking error at every child endpoint is at most $5/4$. Indeed the gap before moving is at most $5/4+9/16$, and the signed advance lies in $[3/4,5/4]$. The final error from $ru$ is at most $r/8+5/4\le r/4$. The bounds on excursion and retreat follow from the straight segment, this tracking error, and the excursion at most 2 within a child.
-
-It remains to justify every child request against moving labels. At any prefix the number of labels that have ever moved more than one unit from their initial locations is at most
-
-$$3D_j/s_{j-1}=4.5\cdot 2^j r\le 0.0045M. \tag{5}$$
-
-This charges total variation from (1), and uses (3). At a child start, a label within 10 of the king that has not moved more than one must have been within $10+1+5/4<13$ of the segment. Such a label was recorded. Thus the outer bound $M$ holds for every child. All smaller conditions are restored by induction, so this argument applies successively.
-
-At the final endpoint, any label counted in (4) that moved at most one also started within $10r$. Its distance to the king is at least $\|w_i-Y\|_\infty-1-5/4$. Hence its contribution is at most $f_{23}(\|w_i-Y\|_\infty)$. Including (5), the new $V_j$ is at most $0.005M+0.0045M<0.01M$. This completes the induction.
-
-## 5. Entering from the boundary and staying on the board
-
-Here are sufficient conditions on the initial square, before either side has moved.
-
-1. No white piece is within $100s_0$.
-2. For each $1\le j\le L$,
-   $$U_j=\sum_{i:d_i\le100s_j} f_{100}(d_i/s_{j-1})\le0.001 M_{j-1}.$$
-
-Assume $n-1\ge100H s_L$. Choose the signs of a diagonal pointing toward the middle in both coordinates, with either choice at a tie, and retain them throughout the entry. Allow an initial white move if necessary. First make $\lfloor8H s_0\rfloor$ ordinary diagonal black moves with white replies. These are legal since the initial separation is greater than $100s_0$ and each round closes it by at most $3/H$. This gives clearance greater than $7s_0$ and all low-level conditions.
-
-For $j=1,\ldots,L$ in order, take six level $j$ steps in the chosen direction. Before the first step at each such level, the king has shifted at most $9s_{j-1}$ from the initial square. The sum of label displacements is at most $100\cdot2^{j-1}s_{j-1}$. These follow by adding the initial walk, the optional white move, and the bounds $6(5/4)s_i$ and $18D_i$ for each earlier level, using $s_i/s_{i-1}\ge2\cdot10^6$. The same bounds with subscript $j$ hold before any of the six steps at that level.
-
-Consequently at most $100\cdot2^{j-1}$ labels have shifted more than $s_{j-1}$ before entering level $j$. All other contributions to $V_j$ are bounded by their contributions to the initial $U_j$, since distances changed by at most $10s_{j-1}$. This gives $V_j\le0.01M_{j-1}$. Before each step at level $j<L$, any label now within $10s_j$ either contributed 1 to the initial $U_{j+1}$ or shifted more than $s_j$. The count is at most $0.001M_j+100\cdot2^j<M_j$. At the top, $M_L\ge P$ suffices. Every smaller condition has been restored.
-
-In each coordinate, clearance from the edge behind the king increases by at least $6(3/4)s_j$ over six steps. During a step the retreat bound $13s_{j-1}/4$ leaves clearance greater than 2. The edge ahead is safe because its initial distance was at least $(n-1)/(2H)$ and the total excursion through entry is below $12s_L$. The king finishes entry with clearance greater than $4s_L$, also when $L=0$.
-
-Finally take top-level steps forever, choosing both signs toward the entry endpoint. At each completed step the sup distance to that endpoint is at most $5s_L/4$, by the signed displacement bounds. At intermediate elementary endpoints the distance is at most $(5/4+2)s_L$. Thus every elementary request has the required edge clearance. Every completed elementary step has positive duration. This proves escape.
-
-## 6. Counting and asymptotics
-
-When $n-1<100H s_L$, all squares together number $O((H s_L)^2)$. Otherwise count failures of the entry conditions. At most $O(P(Hs_0)^2)$ squares fail the first. For a fixed white label the sum of its contributions to $U_j$ over all starting squares is at most
-
-$$1+8(100H s_j)(100H s_{j-1}),$$
-
-by counting the $8t$ lattice points at positive integer sup distance $t$ on the unscaled grid. Thus the number failing the second condition is at most
-
-$$O\!\left(P H^2 \sum_{j=1}^L \frac{s_j s_{j-1}}{M_{j-1}}\right)=O((H s_L)^2).$$
-
-Indeed each summand equals $s_j^2/(C M_j)$, and successive terms grow by a factor $C r_j$. Also $P s_0^2\le M_0 s_L^2$. This proves the count in terms of $s_L$.
-
-If $L>0$, then $M_L<2P$. Before the final level, $M_j\ge M_{j-1}^2/(2\cdot10^9 2^j)$. It follows that $\log_{10}M_j\ge6\cdot2^j$ for $j<L$, since $\log_{10}M_0=18$ and $\sum_{i\ge1}(10+i)/2^i=12$. Therefore $2^L=O(\log(P+1))$. As $C<2^{20}$,
-
-$$s_L=s_0 C^L M_L/M_0=O(P\log^{20}(P+1)).$$
-
-This proves the stated bound, including $L=0$. At least $n^2-9P$ starting squares are legal for a fixed statically legal placement of White, since each piece excludes at most its own square and eight attacked squares. The assertion about the winning fraction follows.
+Each white piece excludes at most nine starting squares by occupancy and attack. The legal choices therefore number at least $n^2-9P$, giving the vanishing fraction when $P=o(n)$. In particular any attack that can win from every legal interior placement needs $\Omega(n)$ knights.
 
 ## Scope and credit
 
-The constants are very large. This argument does not locate a transition board size for any fixed material. Its local chess input is Li's computer-assisted proof, specifically the four strip certificates in Section 3 and their application in Section 4. The new argument concerns simultaneous control of the labels, the selection of routes at growing scales and the count of exceptional starts. The motivating three-knight conjecture is [Václav Kotěšovec's comment on OEIS A227437](https://oeis.org/A227437). Its eventual failure of a general win already follows from Li's Theorem 1.1. The maximum mate length over winning positions is a different quantity.
+The constants are large. This argument does not locate a transition board size for any fixed material. Its local chess input is [Muxi Li's computer-assisted proof](https://arxiv.org/abs/2612.15793v1), specifically the four strip certificates in Section 3 and their application in Section 4. The border argument in Section 3 follows [Oddvar Kloster, A solution to the Angel Problem](https://doi.org/10.1016/j.tcs.2007.08.006), with a fractional budget and one-edge advance. The motivating three-knight conjecture is [Václav Kotěšovec's comment on OEIS A227437](https://oeis.org/A227437). Its eventual failure of a general win already follows from Li's Theorem 1.1. The maximum mate length over winning positions is a different quantity.
