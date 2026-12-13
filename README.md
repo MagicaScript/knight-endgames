@@ -1,4 +1,12 @@
-# Knights and a lone king on large finite boards
+# Knights and a lone king
+
+## Infinite boards
+
+**Both of Beasley's infinite knight lattices have a largest winning spacing.** With or without a white king and for either side to move, the maximum lies in $[3,10^{60})$. White forces mate within four moves at spacings two and three. At spacing $10^{60}$ or greater, even a nonperiodic army with the same minimum separation cannot force mate from any legal start.
+
+[Read the infinite-board paper](lattice/Lattice-Knights.pdf) · [Play the eight strategies offline](https://github.com/MagicaScript/knight-endgames/raw/refs/heads/main/lattice/Strategies.html) · [Results and verification](lattice/README.md)
+
+## Finite boards
 
 **The minimum number of knights for a general win grows linearly with the board width.** On the $n\times n$ board, White chooses one king and $p$ knights. Black then chooses any legal starting square for the lone king. With White moving first, let $m(n)$ be the least $p$ for which one placement wins against every such start. We require at least one legal start. We obtain
 
@@ -51,16 +59,17 @@ The script uses installed compilers when they match the pinned versions. Otherwi
 
 The four excluded axial states are checked separately, including the prohibition on entering them.
 
-Each Lean file can also be checked directly with `lean FileName.lean`.
+The top-level Lean files can also be checked directly with `lean FileName.lean`.
 
 - [Mate.lean](Mate.lean) verifies a mate in one on every board of side at least four and proves the implication from a uniform escape hypothesis to eventual failure of the general-win condition.
 - [Ranks.lean](Ranks.lean) proves that sorting paired coordinates cannot increase their total absolute displacement. It also proves the displacement and concentration estimates for the average of the middle three ranks.
 - [Route.lean](Route.lean) checks weighted motion inequalities, the detour budget and the coordinatewise steering rule.
-- [Angel.lean](Angel.lean) checks the extension and shortcut score comparisons, sums the deposit budget over a finite set of cells verifies the detection threshold and proves a quadratic bound for the exceptional set of starting squares.
+- [Angel.lean](Angel.lean) checks the extension and shortcut score comparisons, sums the deposit budget over a finite set of cells, verifies the detection threshold and proves a quadratic bound for the exceptional set of starting squares.
 - [Fold.lean](Fold.lean) proves the one-step bound for reflected coordinates and the limit of 22,500 cells per label in the moving window.
-
 - [Wall.lean](Wall.lean) proves the two-row strategy for every board size in the theorem, including the legality of each delivery, the barrier to king replies and the absence of stalemate.
+
+The [infinite-board checks](lattice/README.md#evidence-and-reproduction) establish the eight short mate distances and verify selected estimates for the sparse-army theorem.
 
 ## Provenance
 
-This research was developed with OpenAI Codex for MagicaScript. AI agents drafted the mathematical argument, wrote the verification code and reviewed the proof. The project builds on [John Beasley's questions](https://www.jsbeasley.co.uk/besn/s8.pdf#page=8), [Václav Kotěšovec's conjecture](https://oeis.org/A227437) and [Muxi Li's uniform escape theorem and certificates](https://arxiv.org/abs/2612.15793v1). The angel argument adapts [Oddvar Kloster's strategy](https://doi.org/10.1016/j.tcs.2007.08.006). [Péter Gács](https://arxiv.org/abs/0706.2817) also studied a fractional game. The [Lean formalization of the three-knight result](https://github.com/lefttosolve2/open-math-agents/pull/260328) is due to mbilenko03. D M proposed a sparser advancing wall in a [2019 discussion](https://chess.stackexchange.com/questions/19503/knights-necessary-to-mate-king-on-large-finite-board). We give a complete strategy with a different arrangement. The contributions here are the uniform escape and counting bounds, their sharp orders and the matching constructions. Priority is not claimed for the underlying angel or wall ideas.
+This research was developed with OpenAI Codex for MagicaScript. AI agents drafted the mathematical argument, wrote the verification code and reviewed the proof. The project builds on [John Beasley's questions](https://www.jsbeasley.co.uk/besn/s8.pdf#page=8), [Václav Kotěšovec's conjecture](https://oeis.org/A227437) and [Muxi Li's uniform escape theorem and certificates](https://arxiv.org/abs/2612.15793v1). The angel argument adapts [Oddvar Kloster's strategy](https://doi.org/10.1016/j.tcs.2007.08.006). [Péter Gács](https://arxiv.org/abs/0706.2817) also studied a fractional game. The [Lean formalization of the three-knight result](https://github.com/lefttosolve2/open-math-agents/pull/260328) is due to mbilenko03. D M proposed a sparser advancing wall in a [2019 discussion](https://chess.stackexchange.com/questions/19503/knights-necessary-to-mate-king-on-large-finite-board). We give a complete strategy with a different arrangement. Our finite-board contributions are the uniform escape and counting bounds, their sharp orders and the matching constructions. The infinite-board paper proves escape for arbitrarily many uniformly separated attackers and answers Beasley's first two questions. Priority is not claimed for the underlying angel or wall ideas.

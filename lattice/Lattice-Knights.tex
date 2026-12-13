@@ -1,0 +1,431 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=25mm,bottom=27mm,headheight=14pt,headsep=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,enumitem,booktabs,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{16384C}
+\definecolor{teal}{HTML}{00685F}
+\usepackage[colorlinks,linkcolor=teal,citecolor=teal,urlcolor=teal,pdfauthor={MagicaScript},pdftitle={Can a sparse lattice of knights force mate?}]{hyperref}
+\usepackage{titlesec,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{brick}{HTML}{A23F22}
+\definecolor{cool}{HTML}{E4EFEC}
+\definecolor{cloud}{HTML}{F3F6F7}
+\definecolor{line}{HTML}{BBCBCF}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{An infinite lattice of knights}}
+\fancyhead[R]{\small\color{ink}MagicaScript\quad\textbullet\quad December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{.7em}{}
+\setlist[itemize,enumerate]{topsep=5pt,itemsep=3pt,leftmargin=1.6em}
+\setlength{\parskip}{3.5pt plus 1pt}
+\setlength{\parindent}{1.15em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\card}[1]{\left|#1\right|}
+\newcommand{\sumn}{\sum\nolimits}
+\newcommand{\load}{\mathcal{L}}
+\newcommand{\prooflink}[2]{\href{https://github.com/MagicaScript/knight-endgames/blob/main/lattice/#1}{\texttt{#2}}}
+\newcommand{\prior}[2]{\href{https://github.com/MagicaScript/knight-endgames/blob/main/#1}{#2}}
+\newcommand{\move}[2]{(#1)\to(#2)}
+\newcommand{\Li}{\href{https://arxiv.org/pdf/2612.15793v1}{Li~[2]}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{teal} COMBINATORIAL GAME THEORY \hfill 13 DECEMBER 2026}
+\par\vspace{13pt}
+\noindent{\color{ink}\fontsize{23}{26}\selectfont\bfseries Can a sparse lattice of knights force mate?}
+\par\vspace{5pt}
+\noindent{\large MagicaScript}\quad {\small\itshape Research project with OpenAI Codex}
+\par\vspace{10pt}
+\noindent\textbf{Abstract.}
+On the infinite chessboard, place a lone black king at the origin and a white knight at every nonzero point of $s\Z^2$. John Beasley asked in 1997 whether arbitrarily large spacings allow forced mate, both with this army and with one knight replaced by the white king. We prove that each game has a largest winning spacing. White can force mate in two to four moves for $s=2,3$, with exact distances depending on the army and the starting side. Black survives for $s\ge 10^{60}$ in both games. More generally, at that separation between every two white men, Black survives from every legal starting square. Both conclusions hold for either side to move. The escape proof uses a local chess strategy of Muxi Li and a pursuit argument in which only increases in the local concentration of the army cost anything.
+
+\section{Beasley's first two questions}
+
+Play takes place on $\Z^2$. White moves one piece at a time. Black has the ordinary eight king steps and can capture any undefended knight. The objective is checkmate. Stalemate and infinite play draw. We impose no move limit. In the second game the white king replaces the knight at $(s,0)$. We take $s$ integral and at least two, so both initial positions are legal.
+
+\begin{theorem}\label{thm:main}
+For either starting turn and either choice of army, the set of winning spacings for White has a maximum in the interval $[3,10^{60})$.
+\end{theorem}
+\begin{center}
+\begin{tikzpicture}[x=0.375cm,y=0.375cm]
+\foreach \dx/\size/\panel in {0/2/{Spacing 2},15/3/{Spacing 3},30/5/{Spacing 5}}{
+  \begin{scope}[xshift=\dx*0.375cm]
+  \fill[cloud] (-5.5,-5.5) rectangle (5.5,5.5);
+  \foreach \i in {-5,...,5}{\foreach \j in {-5,...,5}{
+    \ifodd\numexpr\i+\j\relax \fill[ink!8] (\i-.5,\j-.5) rectangle (\i+.5,\j+.5);\fi
+    \pgfmathtruncatemacro{\occupied}{(mod(abs(\i),\size)==0)&&(mod(abs(\j),\size)==0)}
+    \ifnum\occupied=1
+       \fill[teal] (\i,\j) circle (0.335);
+    \fi
+  }}
+  \draw[line] (-5.5,-5.5) rectangle (5.5,5.5);
+  \draw[brick,thin] (\size,0) circle (0.49);
+  \fill[brick] (0,0) circle (0.47);
+  \node[font=\sffamily\bfseries\scriptsize,text=white] at (0,0) {K};
+  \node[font=\sffamily\bfseries\small,text=ink] at (0,-6.5) {\panel};
+  \end{scope}
+}
+\end{tikzpicture}
+\par\small\color{ink}Three windows on the initial array. The circled point is the optional king's square.
+\end{center}
+
+Beasley's questions 1 and 2~[1] put attackers in every direction. For questions 3 and 4 on finite boards, Li~[2] proved escape against any fixed number of knights on sufficiently large boards. Here the attackers have positive density even at very large fixed spacing. Our method allows infinitely many stationary labels at no cost, while moving labels share a single budget. It also handles nonperiodic positions under a uniform local population bound.
+
+\newpage
+
+\section{Short wins on dense lattices}
+
+At spacing three, White can give the king just two choices. Consider the game without a white king. Play the knight from $(0,-3)$ to $(-1,-1)$. It covers the positive coordinate steps. Other knights still cover every diagonal step. The king must step south or west. In the table each row gives its position \emph{before} a White move.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rll@{\qquad}ll@{}}
+\toprule
+&\multicolumn{2}{c}{South first}&\multicolumn{2}{c}{West first}\\
+Move&King&Knight move&King&Knight move\\
+\midrule
+2 & $(0,-1)$ & $\move{3,-3}{2,-1}$ & $(-1,0)$ & $\move{-3,3}{-1,2}$\\
+3 & $(-1,0)$ & $\move{-6,0}{-4,-1}$ & $(0,-1)$ & $\move{0,-6}{-1,-4}$\\
+4 & $(0,-1)$ & $\move{-4,-1}{-2,-2}$ & $(-1,0)$ & $\move{-1,-4}{-2,-2}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+From either first reply, Black alternates between two squares while the last knight approaches. Only the fourth White move gives check, and it mates. This explains why testing only sequences of checks misses the mechanism.
+
+\begin{center}
+\begin{tikzpicture}[x=.52cm,y=.52cm]
+\foreach \dx/\stage/\captext in {0/1/{After White's first move},12/4/{Mate after the south reply}}{
+\begin{scope}[xshift=\dx*0.52cm]
+\fill[cloud] (-4.5,-4.5) rectangle (4.5,4.5);
+\foreach \i in {-4,...,4}{\foreach \j in {-4,...,4}{
+\ifodd\numexpr\i+\j\relax \fill[ink!7] (\i-.5,\j-.5) rectangle (\i+.5,\j+.5);\fi}}
+\draw[line] (-4.5,-4.5) rectangle (4.5,4.5);
+\foreach \x/\y in {-3/-3,-3/0,-3/3,0/3,3/0,3/3,-1/-1}
+{\fill[teal] (\x,\y) circle (.31);}
+\ifnum\stage=1
+  \fill[teal] (3,-3) circle (.31);
+  \draw[teal,dashed] (0,-3) circle (.31);
+  \draw[teal,-{Stealth[length=1.9mm]}] (0,-3) -- (-.82,-1.36);
+  \draw[brick,-{Stealth[length=1.8mm]}] (0,0) -- (-1,0);
+  \draw[brick,-{Stealth[length=1.8mm]}] (0,0) -- (0,-1);
+  \fill[brick] (0,0) circle (.385);
+  \node[font=\sffamily\bfseries\scriptsize,text=white] at (0,0) {K};
+\else
+  \fill[teal] (2,-1) circle (.31);
+  \draw[teal,dashed] (-4,-1) circle (.31);
+  \draw[teal,-{Stealth[length=1.9mm]}] (-4,-1) -- (-2.32,-1.84);
+  \fill[teal] (-2,-2) circle (.31);
+  \draw[teal,thick] (-2,-2) -- (0,-1);
+  \fill[brick] (0,-1) circle (.385);
+  \node[font=\sffamily\bfseries\scriptsize,text=white] at (0,-1) {K};
+  \draw[ink,thin] (0,0) circle (.13);
+\fi
+\node[font=\sffamily\bfseries\small,text=ink] at (0,-5.36) {\captext};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& White starts & Black starts\\
+\midrule
+$s=2$, knights alone & 3 & 3\\
+$s=2$, with a king & 3 & 2\\
+$s=3$, either army & 4 & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table counts White moves through mate under optimal play. The eight strategy trees in \prooflink{LatticeMates.lean}{LatticeMates.lean} use the periodic occupancy predicate on the full plane, updated by moves and captures. To decide safety on a given cell it suffices to query the eight possible knight sources and the location of the white king. The Lean kernel checks every legal response and requires check at a terminal leaf.
+
+For the lower bounds, \prooflink{shorter.rs}{shorter.rs} even allows White to pass. With $h$ White moves left, test moves with both endpoints within sup distance $3h+1$ of the black king. At $h=1$ a mate requires a knight check. Its source lies within four and all possible guards of adjacent squares lie within three. For $h>1$, an omitted move has both endpoints farther than $3h-1$. Replacing it by a pass preserves all immediate replies and, after any reply, the entire window of radius $3(h-1)+1$. This proves the reduction by induction. Each proposed shorter mate fails in this finite game.
+
+\newpage
+
+\section{An escape theorem for nonperiodic armies}
+
+\begin{theorem}\label{thm:sparse}
+Let White have any finite or infinite set of knights and optionally one king on $\Z^2$. If every two white men start at sup distance at least $10^{60}$, Black can avoid mate from every legal initial square, with either side to move.
+\end{theorem}
+
+We group ordinary moves into controlled displacements. At a sufficiently large scale the strategy can tolerate fifty nearby units of attacking material. A knight counts for one unit, a king for two. Because White moves only one man each turn, the displacement of the army as a whole is bounded at every step. A fractional version of Conway's angel problem lets Black select successive regions of low concentration.
+
+\subsection{The local chess input}
+
+Write $g(x,y)=\max(|x|,|y|)+\tfrac12\min(|x|,|y|)$. Its unit ball $K$ is the octagon with vertex set $E$ consisting of the four axial unit vectors and the four vectors $(\pm2/3,\pm2/3)$. Write $x$ for Black's position and $W_j$ for the white labels, with $W_0$ the white king when present. Each label follows its man. If a knight is taken, keep its label fixed forever at its position at the \emph{start} of that elementary step. It no longer affects legal play.
+
+For Sections 3--5 measure lengths in units of $H=10^9$ ordinary squares. Set $v=0.993$ and $\epsilon_0=10^{-5}$. Suppose at most two units of white material lie within sup distance five of Black at the start of a Black turn. Given $u\in E$, Black can secure a draw or complete a positive number of rounds, each a Black move followed by a White move, with
+\begin{align}
+ g(\Delta x-u)&\le\epsilon_0,\qquad \sum_j g(\Delta W_j)\le3v, \label{eq:cost}\\
+ \tfrac58 g(\Delta W_0)+\tfrac38 g(\Delta W_j)&\le v\qquad (j\text{ a knight, king present}),\label{eq:pair}\\
+ 2g(\Delta W_0)+\sum_{j\ne0}g(\Delta W_j)&\le 3.2 .\label{eq:twice}
+\end{align}
+Omit the king term if absent. We call this an elementary step.
+
+We use the local strip argument of \Li, Proposition 4.1, with aggregate motion as in~[3, Section 1]. Select the local men within the stated radius. There are at most two knights or the king alone. In ordinary squares, consider a prefix through any sample up to the stopping time. Between first and last contact every selected survivor moves by at most $A+510$ in $g$ for signed progress $A\ge-200$. External moves, recorded as passes, number at most $0.39A+200$ by~[2, (14)]. These estimates apply even when the local control is temporarily out of contact.
+
+\textbf{Why radius five suffices.} Between contacts count passes, elsewhere count all rounds. Li's progress decomposition~[2, pp.\ 6--7] bounds the number of external moves for every local group, including two knights, by
+\[
+ 0.39(H+5)+200+(H+205)+4+2<1.4H .
+\]
+Black stays within $H+1000$ squares. An outsider starting beyond $5H$ thus remains farther than $5H-2.8H-(H+1000)>3$. This proves legality by induction on the prefix. The argument uses only the local group and the motion of outsiders, which has finite support in every finite prefix.
+\newpage
+
+\subsection{The cost of moving the king and three knights}
+
+For the aggregate bound in~\eqref{eq:cost} assign weight $1/3$ to each label. For~\eqref{eq:pair} take the two displayed weights. On the contact interval their weighted motions are bounded respectively by
+\[
+ \tfrac23(A+510)+\tfrac56(0.39A+200),\qquad
+ \tfrac58(A+510)+\tfrac{15}{16}(0.39A+200).
+\]
+Each is at most $0.992A+1000$. A knight move costs $5/2$ in $g$ and a king move at most $3/2$ before applying weights. For~\eqref{eq:twice}, at most two units were selected, and one outside move costs at most three. The resulting bound is $2(A+510)+3(0.39A+200)$.
+
+We need one more centre. In addition to ordinary coordinates $(P,Q)$ with either ordering and either sign, allow the frame
+\[
+ P=\tfrac34(x_1+x_2),\qquad Q=\tfrac34(x_1-x_2)
+\]
+and its signed permutations. In these frames $g=\max(|P|,|Q|)+\lambda\min(|P|,|Q|)$, with $\lambda=1/2$ in the ordinary frame and $1/3$ in the rotated frame.
+
+Take the white king and any three knight labels, allowing stationary dummies. Let $M$ be the coordinatewise median of the three knights in a fixed frame, and let $C=\tfrac58 W_0+\tfrac38 M$. On every elementary step, for any one of these four labels $j$,
+\begin{equation}\label{eq:median}
+ g(\Delta C)\le v,\qquad |\Delta C_P|+\tfrac19|\Delta W_{j,Q}|\le v .
+\end{equation}
+
+For an individual move the median changes in each coordinate by at most the change in the moved knight's coordinate. Hence the charge in either inequality is at most $15/16$, using $1/9\le(3/8)\lambda$. For the contact interval apply the endpoint displacements of the local group first and those of the external men afterwards. This is only a calculation on labelled points. A captured label can be taken stationary throughout the step.
+
+If the selected group is the king alone its contribution to either charge is at most $\tfrac58(A+510)$. If it consists of two knights, the median can move in each coordinate by at most $A+510$, even if different knights determine the two coordinates. The charge is thus at most $\tfrac9{16}(A+510)$, since $\tfrac38+\tfrac19\le\tfrac9{16}$. External changes cost at most $15/16$ per move as before. Both bounds are at most $0.992A+1000$ after including these changes.
+
+There are at most four remaining intervals, each with nonnegative progress $B$ and at most $B+1$ rounds, and two exceptions of progress at least $-3/2$ each~[2, (17)]. This gives $0.992(H+2)+2000<vH$ for each normalized charge, and $3.17(H+2)+3000<3.2H$ for~\eqref{eq:twice}. If there is no contact use only the remaining intervals and exceptions. The displacement error for Black is at most $52/H$ in rescaled units. An infinite legal run suffices by itself.
+\newpage
+
+\section{Controlling fifty units of material}
+
+The elementary step has capacity $k_1=2$ and length $h_1=1$. Set $\epsilon_1=\epsilon_0$. For $i=2,\ldots,7$ let $h_i=Q_i h_{i-1}$ with the parameters below.
+\begin{center}
+\begin{tabular}{@{}crrrrrr@{}}
+\toprule
+Level $i$&Capacity $k_i$&$Q_i$&$R_i$&$D_i$&$\sigma_i$&$B_i$\\
+\midrule
+2 &3 & $4\cdot10^8$ & 40 &64 & 0.004 &71,000\\
+3 &5 & $2\cdot10^9$ &200 &405& 0.004 &441,000\\
+4--7 &8, 14, 26, 50& $3\cdot10^7$ &160 &244& 0.190 &5,700\\
+\bottomrule
+\end{tabular}
+\end{center}
+Write $\epsilon_i=\epsilon_{i-1}+2B_i/Q_i$. Then $\epsilon_7<0.003$. The level $i$ condition allows at most $k_{i-1}$ units of material within sup distance $R_i h_{i-1}$ of Black. Count all labels, including frozen ones. There is no level 1 condition.
+
+\begin{lemma}\label{lem:scale}
+Suppose the conditions through level $i$ hold and at most $k_i$ units lie within $5h_i$ of Black. For any requested $u\in E$, Black can draw or take $h_i$ elementary steps, restoring the conditions through level $i$ and achieving $g(\Delta x-h_i u)\le\epsilon_i h_i$.
+\end{lemma}
+
+\begin{proof}
+The first level is Section 3. For $i\ge2$ use units $h_{i-1}$, so that a step uses $Q_i$ child steps. Fix the labels initially within $5Q_i$. All others stay outside $R_i$ at child boundaries. Indeed, by~\eqref{eq:cost} the relative motion per child is at most $1.003+3v<4$, and $R_i<Q_i$. These bounds hold up to any first failed request.
+
+At each child start maintain the level $i$ condition at radius \emph{five}, then restore it at radius $R_i$ at the end. This gives the initial population bound for the child. Call a violation of the condition at the radius in use an overload. Pad the selected list to $k_i$ units with stationary dummy knights initially beyond $R_i$. We may also test these dummies when ruling out overload.
+
+\subsection*{The moving centre}
+Choose a frame as specified below and keep it fixed for this step. Only level 3 can use a rotated frame. At levels 2 and 3 with only knights selected, take the mean of the middle three ranks in each separately sorted coordinate. If a king is selected at level 2 use the pair centre of~\eqref{eq:pair}. At level 3 with a king use the median centre of~\eqref{eq:median}. At levels 4--7 use ordinary coordinates, list the white king twice if present and take the mean of the middle four ranks.
+
+In each case overload at radius $r$ places the centre $C$ inside the coordinate intervals of that ball. In the sorted lists the number of middle ranks is $2(k_{i-1}+1)-k_i$. For a king and three knights, overload requires the king and at least two knights nearby. Hence $g(x-C)\le 3r/2$ in ordinary coordinates or $2r$ in the rotated frame, where the coordinate half-widths are at most $3r/2$.
+\newpage
+
+\subsection*{Escaping the initial configuration}
+
+The speed of $C$ in $g$ is bounded by $v_i=0.993$ at levels 2 and 3 and $v_i=0.8$ thereafter. For centres involving the king at levels 2 and 3 use~\eqref{eq:pair} and~\eqref{eq:median}. For an average of $m$ ranks use the fact that sorting two lists cannot increase their sum of absolute coordinate differences, by uncrossing inverted pairs. It follows that
+\[
+ m(|\Delta C_P|+\lambda|\Delta C_Q|)
+ \le \sum_j (|\Delta W_{j,P}|+\lambda|\Delta W_{j,Q}|)
+ \le \sum_j g(\Delta W_j) .
+\]
+The other coordinate order gives the second bound needed for $g$. Use~\eqref{eq:cost} for three ranks. With four, count the king twice in the sums and use~\eqref{eq:twice}. These inequalities sum over the $h_{i-1}$ elementary steps of a child.
+
+We first request a fixed vertex until $g(x-C)\ge D_i$. At levels 4--7 take a supporting functional of norm one attaining $g(x-C)$ on the initial difference, and choose a vertex attaining one on it. At zero choose any such functional. Projection increases by at least $1-0.003-v_i=0.197$ per child. Through child 38 the relative motion bound $4\cdot38+5<160$ and the initial condition suffice. Subsequently $0.197t>7.5$ at time $t\ge39$, which rules out overload at radius five.
+
+At level 2 there is at least one selected unit farther than 40 from Black. Choose the ordinary $Q$-axis along a coordinate where its distance exceeds 40. At level 3 take two units farther than 200. Both may belong to the king. Choose a $Q$-axis on which both have distance at least 80. If neither ordinary axis works, the two large coordinates must be different and each other coordinate has magnitude less than 80. Either rotated coordinate then has magnitude greater than $\tfrac34(200-80)=90$ relative to Black.
+
+Choose the sign of $P$ so that $P(x-C)\ge0$ initially, using the centre in this frame. Request the vertex $(P,Q)=(1,0)$. Projection again gains at least $\sigma_i$ per child. We show that the smaller population restriction cannot fail during this stage, even before there is substantial separation.
+
+Suppose it first fails after $t$ children. At least one of the distant units just chosen must be in the ball of radius five, as overload requires three of three or four of five units. Write $a=5$ at level 2 and $a=7.5$ at level 3. Write $r=40$ or $80$ for the initial transverse bound. The centre has made $P$-progress at least $(1-0.003)t-a$. The distant label $j$ has moved at least $r-a-0.003t$ in $Q$.
+
+The longitudinal movement of $C$ plus $c|\Delta W_{j,Q}|$ costs at most $0.993t$, with $c=1/6$ or $1/9$ respectively. For the pair this follows from~\eqref{eq:pair}, since both weights are at least $1/3$. For the median centre use~\eqref{eq:median}. For three ranks retain just the $j$th transverse term in the sorting bound, using $\lambda\ge1/3$ at level 3. Thus
+\[
+ 0.993t\ \ge\ (1-0.003)t-a+c(r-a-0.003t).
+\]
+For both triples $(a,r,c)$ the right side exceeds the left. This proves the initial escape.
+\newpage
+
+\subsection*{One detour and a bound on lost progress}
+
+Once $g(x-C)\ge D_i$, follow $u$ while $g(x-C)\ge D_i+2$. Each child changes the relative vector by at most $1.003+v_i<2$. On first interruption the distance $\rho$ belongs to $[D_i,D_i+2)$. We can steer the relative position from its current point around $\rho K$ toward $\rho u$. Take the shorter arc. Each edge of the unit octagon has $g$-length $5/6$, so the arc length is at most $10\rho/3$. Subdivide it into steps of length at most $\sigma_i$; if time runs out, stop partway round.
+
+\begin{center}
+\begin{tikzpicture}[x=1.48cm,y=1.48cm]
+\fill[cloud] (1,0)--(.667,.667)--(0,1)--(-.667,.667)--(-1,0)--(-.667,-.667)--(0,-1)--(.667,-.667)--cycle;
+\draw[line] (1,0)--(.667,.667)--(0,1)--(-.667,.667)--(-1,0)--(-.667,-.667)--(0,-1)--(.667,-.667)--cycle;
+\draw[teal,very thick,-{Stealth[length=2mm]}] (-.84,.32)--(-.667,.667)--(0,1)--(.667,.667)--(1,0);
+\fill[ink] (-.84,.32) circle (.035) (1,0) circle (.035);
+\fill[brick] (0,0) circle (.035);
+\node[anchor=east,scale=.88] at (-.87,.32) {$x-C$};
+\node[anchor=west,scale=.88] at (1,0) {$\rho u$};
+\node[anchor=north,scale=.88] at (0,-.04) {$0$};
+\node[anchor=west,text width=70mm,font=\small] at (2,0) {The arc lives in coordinates relative to the moving centre. We track it using the centre's previous displacement, which is known at each choice. The discrepancy costs less than three child units.};
+\end{tikzpicture}
+\end{center}
+
+Here are the tracking details. Reset time to zero at the interruption. Let $w_j$ be successive arc waypoints, $w_0=x_0-C_0$, and set $C_{-1}=C_0$. Maintain the discrepancy
+\[
+ d_j=C_{j-1}+w_j-x_j,\qquad g(d_j)\le 2+\epsilon_{i-1}.
+\]
+Before choosing child $j+1$, the needed displacement
+\[
+ d_j+(C_j-C_{j-1})+(w_{j+1}-w_j)
+\]
+belongs to $3K$ since $\epsilon_{i-1}+v_i+\sigma_i\le1$. Dividing by three, the point is a convex combination of at most three vertices by a triangulation of $K$. One coefficient is at least $1/3$. Subtracting that vertex from the needed displacement leaves a point in $2K$. Request that vertex for the next child. Its execution error restores the discrepancy bound. The actual relative error has norm at most $2+\epsilon_{i-1}+v_i<3$.
+
+During the detour $g(x-C)>D_i-3$. At the desired endpoint the projection along a supporting functional of $u$ exceeds $D_i-3$ and increases on all remaining requests of $u$. The same lower bound on distance holds if there was no interruption. The constants satisfy $D_i-3>3R_i/2$, and at level 3 even $D_i-3>2R_i$. Thus the final level condition holds. All child starts obey the required radius-five test, as established above.
+
+The number of requests possibly changed from $u$ is at most
+\[
+ \left\lceil D_i/\sigma_i\right\rceil+
+ \left\lceil10(D_i+2)/(3\sigma_i)\right\rceil\le B_i .
+\]
+Each change costs at most two. Along with the child errors this proves the claimed bound $\epsilon_i$ and closes the induction.
+\end{proof}
+\newpage
+\section{The fractional angel}
+
+We recall the border argument of Kloster~[4] in the form used in~[3, Section 3]. Here we need a budget close to one half. The proof is included to make that dependence explicit.
+
+\begin{lemma}\label{lem:angel}
+On the cells of $\Z^2$ start with zero damage and an angel at the origin. Before each angel move a devil adds nonnegative damage of finite support totalling at most $0.49$. Damage accumulates. The angel can play forever by choosing, each turn, a cell of damage less than one at sup distance at most one from its current cell.
+\end{lemma}
+
+\begin{proof}
+Start with the infinite northbound path on cell edges immediately west of the origin cell and the set $V$ of cells west of that path. Allow finite changes to both, keeping the two infinite tails fixed outside a finite segment. Require that a singly used edge have its left cell in $V$ and its right cell outside. An edge may be used twice only in opposite directions, with both cells in $V$. Across an unused edge the two cells agree on membership, and $V$ is connected across unused edges.
+
+Two operations preserve these rules. At a single traversal replace the edge by the other three sides of its right cell and add that cell to $V$. Previously used sides of that cell had a single opposite traversal. The new cell connects to $V$ through the removed edge. The length increases by two.
+
+At a repeated edge remove the entire walk between the traversals, including both. To see why this works, join the adjacent cell centres by a simple lattice path inside $V$ crossing only unused edges. Close it through the repeated edge. The resulting simple polygon meets the original walk only at those two traversals, with both infinite tails outside. Add all cells whose centres lie strictly inside. Each removed edge apart from the repeated one has interior midpoint, so both adjacent centres lie inside or on the polygon. A retained edge has no strictly interior adjacent centre. Boundary centres already belong to $V$. Inside cells connect to the boundary by unused edges. Thus the shortcut only enlarges $V$.
+
+Mark an edge, initially the one beside the origin. The angel occupies its right cell. After update $t$, choose a path preserving the past through the marked edge and enlarging $V$ weakly. Minimize
+\[
+ F_t=L-2\mu_t(V)
+\]
+where $L$ is excess length over the straight path between common tails. The measure $\mu_t$ counts deposits through turn $t$, omitting each deposit to a cell already in $V$ immediately before its update. Break ties toward larger $\mu_t(V)$. A minimum exists since $L$ is a nonnegative integer and only finitely many subset masses occur. The old path remains available and its score stays fixed. Thus the chosen scores $F_t^*$ never increase, starting at zero.
+
+A single future edge must have a right cell of damage less than one. All damage there was recorded, and otherwise the first operation improves the score or the tie. A double future traversal contradicts minimality by shortcutting. If only the second traversal is in the future, let $i<t$ be the turn that advanced the mark onto the first. The shortcut was admissible at turn $i$ and saves $\ell\ge t-i$ edges. Its score then was at most
+\[
+ F_t^*-\ell+2(0.49)(t-i)<F_i^* .
+\]
+For a first traversal in the original past, including the initial mark, take $i=0$ and use nonnegativity of the initial excess length. Thus the next edge is single. Advance the mark by one edge. Consecutive right cells have sup distance at most one.
+\end{proof}
+\newpage
+
+\section{Charging only the increases}
+
+Return to ordinary squares. Set
+\[
+ S=\tfrac23Hh_7,\qquad F=990S .
+\]
+A base step means one application of Lemma~\ref{lem:scale} at level 7. For requested coordinate signs, the diagonal vertex of $K$ gives a signed displacement in $[0.99S,1.01S]$ in each coordinate, since $1.5\epsilon_7<0.01$. One angel turn will comprise 1,000 base steps. Use coordinates in units of $F$, measured from the initial black square. From~\eqref{eq:cost} and $\|w\|_1\le4g(w)/3$, the total Manhattan motion of all labels between base-step boundaries, summed over a turn or any prefix, satisfies the bound
+\[
+ (4/3)\cdot3v\cdot 1000Hh_7/F < 600/99 .
+\]
+
+\subsection*{A function on the virtual grid}
+
+For $\tau(t)=\max(0,\min(1,2-|t|))$ give the cell $z\in\Z^2$ load
+\[
+ \load(z)=\sum_i\tau(W_{i,1}-z_1)\,\tau(W_{i,2}-z_2).
+\]
+Each sum is finite. For a displacement from $a$ to $b$ in one coordinate,
+\begin{equation}\label{eq:tent}
+ \sum_{k\in\Z}\tau(a-k)=3,\qquad
+ \sum_{k\in\Z}[\tau(b-k)-\tau(a-k)]_+\le |b-a|.
+\end{equation}
+Here $[t]_+=\max(0,t)$. Put $G(t)=[t]_+-[t-1]_+$, so $\tau(t)=G(t+2)-G(t-1)$. For $b\ge a$, summing $G(b-k)-G(a-k)$ over integers telescopes to $b-a$. The mass identity follows by taking arguments $a+2,a-1$. Positive change is bounded by the increase of the first gate for motion to the right, and by the decrease of the second for motion to the left.
+
+\begin{center}
+\begin{tikzpicture}[x=1.18cm,y=1.22cm]
+\draw[line] (-2.55,0)--(2.65,0);
+\foreach \k in {-2,-1,0,1,2}{\draw[line] (\k,-.055)--(\k,0.05);
+\node[font=\scriptsize,below] at (\k,-.06) {$\k$};}
+\draw[teal,very thick] (-2.4,0)--(-2,0)--(-1,1)--(1,1)--(2,0)--(2.4,0);
+\draw[brick,dashed,thick] (-1.62,0)--(-.62,1)--(1.38,1)--(2.38,0);
+\foreach \k in {-1,0,1,2}{
+ \pgfmathsetmacro{\heightval}{max(0,min(1,2-abs(\k-.38)))}
+ \fill[brick] (\k,\heightval) circle (1.65pt);}
+\node[text width=72mm,anchor=west,font=\small] at (3,.47) {Shift the profile right by $0.38$. Its mass stays three. The increase at $2$ is exactly the amount lost at $-1$. Only the increase gets charged.};
+\end{tikzpicture}
+\end{center}
+
+In two dimensions change the first coordinate and then the second. By~\eqref{eq:tent}, summed positive change of one product is at most three times Manhattan motion. The positive part of a sum is at most the sum of positive parts. Thus in one turn the total positive change of the field is at most $3\cdot600/99$. At any single cell the load increases by at most $600/99$ over any prefix, by the Lipschitz property of each factor. Only finitely many labels change in a completed turn, so the change has finite support.
+\newpage
+
+\section{Following the angel}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse}]
+Allow one initial White move if needed. Let $\load_0$ be the field at the first Black turn, and $\load_t$ the field after the $t$th angel turn. The parameters give
+\[
+ h_7=6.48\cdot10^{47},\qquad S=4.32\cdot10^{56},
+ \qquad F=4.2768\cdot10^{59}.
+\]
+After the optional move any two white men remain at distance at least $10^{60}-2>2F$. Each open support square of side $4F$ contains at most four initial labels by subdivision into four squares of side $2F$. Hence $\load_0\le4$ everywhere. All level conditions initially hold, since even the largest test radius is less than $S$ and thus can enclose at most one white man. This works wherever Black starts.
+
+Before the first angel move deposit nothing. Before move $t+1$ for $t\ge1$, the devil deposits
+\[
+ \frac1{38}[\load_t(z)-\load_{t-1}(z)]_+
+\]
+at every cell $z$. The budget is at most $3\cdot600/(99\cdot38)<0.49$. This defines a valid devil using only completed turns. By Lemma~\ref{lem:angel} the chosen cell has accumulated damage less than one. Thus its load before the new turn is less than $4+38=42$. At every completed base-step boundary during this turn it remains less than $42+600/99<48.5$.
+
+Measure $x$ in ordinary squares and the field coordinates in units of $F$. Let the last angel cell be $z$ and the new one $z'$. At the start of the turn maintain
+$\norm{x-Fz}\le1.01S$ in ordinary squares. This holds initially with both at the origin. The gap to $Fz'$ in either coordinate is at most $991.01S$. At each base step choose both signs toward $Fz'$, breaking ties arbitrarily. A gap $d$ in units of $S$ becomes at most $\max(1.01,d-0.99)$. After 1,000 steps the invariant holds with $z'$.
+
+To justify every request, consider a base-step start. Every label within $10S$ of Black lies within $(991.01+10)/990<1.012$ of $z'$ in the field coordinates. Its contribution exceeds $0.988^2>0.97$. With load below $48.5$ there can be at most 49 such labels. Counting the white king twice gives at most 50 units. This is enough for the outer test of Lemma~\ref{lem:scale}, since $5Hh_7=7.5S$. The remaining conditions were restored by the preceding step. The travel and load estimates apply to each completed prefix, so induction supplies every step without anticipating a future move.
+
+Black can therefore continue indefinitely or obtain a draw sooner. All choices are online. An infinite elementary run or infinitely many completed turns give infinite play. This proves the theorem.
+\end{proof}
+
+The two initial lattices satisfy the separation bound whenever $s\ge10^{60}$. Section 2 supplies actual winning spacings in each case. A nonempty bounded set of positive integers has a maximum, proving Theorem~\ref{thm:main} without a monotonicity assumption.
+\newpage
+
+\section{Scope, verification and related work}
+
+Beasley's original article~[1, p.\ 8] asks about an infinite army in its first two questions and a fixed finite army on a variable board in the other two. The latter pair is settled by Li~[2]. A related puzzle of Erickson~[5] asks how much material can win against a freely placed king. Its discussion includes infinite formations of density zero. A set can have zero average density and still contain long contiguous walls. Theorem~\ref{thm:sparse} uses uniform local separation. It applies to all subsets and all perturbations of an army preserving that separation.
+
+The new ingredients here are the application to both infinite lattices, the control of transverse travel at the start of a manoeuvre, the online tracking of the moving octagon, and the budget for a field with nonzero background throughout the plane. The proof uses Li's local chess analysis and the aggregate motion approach in~[3]. The fractional path construction adapts Kloster~[4]. G\'acs~[6] also studies a fractional form of the angel problem.
+
+\subsection*{Verification and limitations}
+
+The \href{https://github.com/MagicaScript/knight-endgames/tree/main/lattice}{companion files} contain the short winning strategies and the analytic checks. The eight upper bounds on short mates in \prooflink{LatticeMates.lean}{LatticeMates.lean} are proved for all eight cases using the Lean kernel. Their matching lower bounds use an executable search. The analytic file \prooflink{Tent.lean}{Tent.lean} proves the one-dimensional variation estimate, the two-dimensional budget on every finite rectangle, the population estimate, and numerical inequalities for the steering and shortcut steps. The local chess certificates can be checked using the procedure in~[3].
+
+The infinite-board upper bound is a mathematical proof with these selected formal checks. The exact largest spacing remains open. The bounds leave a large interval beginning at spacing four.
+
+\subsection*{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2em,itemsep=5pt]
+\item John D.\ Beasley, \href{https://www.jsbeasley.co.uk/besn/s8.pdf\#page=8}{How many knights does a king require?} \emph{British Endgame Study News}, Special Number 8 (December 1997), p.\ 8.
+\item Muxi Li, \href{https://arxiv.org/abs/2612.15793v1}{A lone king against a king and knights on large finite chessboards}, arXiv:2612.15793v1 (9 December 2026).
+\item MagicaScript, \href{https://github.com/MagicaScript/knight-endgames/blob/81f9fc1/escape.md}{A linear lower bound for knights against a lone king}, in \emph{Knights and a lone king on large finite boards} (2026).
+\item Oddvar Kloster, \href{https://doi.org/10.1016/j.tcs.2007.08.006}{A solution to the Angel Problem}, \emph{Theoretical Computer Science} 389 (2007), 152--161.
+\item Martin Erickson, \href{https://research.ibm.com/blog/ponder-this-december-2011}{Infinite chess game}, IBM Research, \emph{Ponder This} (December 2011).
+\item P\'eter G\'acs, \href{https://arxiv.org/abs/0706.2817}{The angel wins}, arXiv:0706.2817.
+\end{enumerate}
+\smallskip
+{\footnotesize\color{ink}The research, article and verification code were developed for MagicaScript with OpenAI Codex.}
+\end{document}

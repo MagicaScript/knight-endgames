@@ -1,4 +1,4 @@
-"""Check the Lean lemmas and Li's pinned arXiv certificate data."""
+"""Verify the finite-board and infinite-lattice knight results."""
 
 import io
 import os
@@ -76,12 +76,18 @@ def main() -> None:
     for variable in ("TEMP", "TMP", "TMPDIR"):
         os.environ[variable] = str(BUILD)
     lean, rustc = compilers()
-    for name in MODULES:
-        run(*lean, "-DwarningAsError=true", f"{name}.lean")
+    os.environ["LEAN_PATH"] = str(BUILD)
+    for name in (*MODULES, "lattice/LatticeMates", "lattice/Tent"):
+        output = ["-o", BUILD / "Angel.olean"] if name == "Angel" else []
+        run(*lean, "-DwarningAsError=true", *output, f"{name}.lean")
         print(f"Checked {name}.lean", flush=True)
     binary = BUILD / ("verify_strips.exe" if sys.platform == "win32" else "verify_strips")
     run(*rustc, "--edition=2024", "-O", "-Dwarnings", "verify_strips.rs", "-o", binary)
     run(binary, certificates())
+    lower = BUILD / ("shorter.exe" if sys.platform == "win32" else "shorter")
+    run(*rustc, "--edition=2024", "-O", "-Dwarnings", "-C", "overflow-checks=yes",
+        "lattice/shorter.rs", "-o", lower)
+    run(lower)
 
 
 if __name__ == "__main__":
